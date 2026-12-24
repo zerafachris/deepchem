@@ -19,7 +19,12 @@ def unit_vector(vector: np.ndarray) -> np.ndarray:
     np.ndarray
         A numpy array of shape `(3,)`. The unit vector of the input vector.
     """
-    return vector / np.linalg.norm(vector)
+    norm = np.linalg.norm(vector)
+    if norm == 0.0:
+        raise ValueError(
+            "unit_vector: cannot compute the unit vector of a zero-length "
+            "vector (norm is 0).")
+    return vector / norm
 
 
 def angle_between(vector_i: np.ndarray, vector_j: np.ndarray) -> float:

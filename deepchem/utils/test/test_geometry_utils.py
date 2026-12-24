@@ -40,6 +40,26 @@ class TestGeometryUtils(unittest.TestCase):
             self.assertAlmostEqual(angle_between(v1, v1), 0.0)
             self.assertAlmostEqual(angle_between(v1, -v1), np.pi)
 
+    def test_unit_vector_zero_vector_raises(self):
+        zero = np.array([0.0, 0.0, 0.0])
+        with self.assertRaises(ValueError):
+            unit_vector(zero)
+
+    def test_angle_between_zero_vector_raises(self):
+        zero = np.array([0.0, 0.0, 0.0])
+        x = np.array([1.0, 0.0, 0.0])
+        with self.assertRaises(ValueError):
+            angle_between(zero, zero)
+        with self.assertRaises(ValueError):
+            angle_between(zero, x)
+        with self.assertRaises(ValueError):
+            angle_between(x, zero)
+
+    def test_is_angle_within_cutoff_zero_vector_raises(self):
+        zero = np.array([0.0, 0.0, 0.0])
+        with self.assertRaises(ValueError):
+            is_angle_within_cutoff(zero, np.array([-1.0, 0.0, 0.0]), 10)
+
     def test_is_angle_within_cutoff(self):
         v1 = np.array([1, 0, 0])
         v2 = np.array([-1, 0, 0])
