@@ -347,6 +347,25 @@ def test_itersamples_numpy():
         np.testing.assert_array_equal(sid, ids[i])
 
 
+def test_numpy_dataset_rejects_mismatched_lengths():
+    """Construction must raise when X, y, w, ids disagree on sample count."""
+    X = np.random.rand(3, 4)
+    y = np.random.rand(2,)
+    with pytest.raises(ValueError, match="same number of samples"):
+        dc.data.NumpyDataset(X=X, y=y)
+    # mismatched w
+    y2 = np.random.rand(3,)
+    w2 = np.ones(4, np.float32)
+    with pytest.raises(ValueError, match="same number of samples"):
+        dc.data.NumpyDataset(X=X, y=y2, w=w2)
+    # mismatched ids
+    with pytest.raises(ValueError, match="same number of samples"):
+        dc.data.NumpyDataset(X=X, y=y2, ids=np.arange(5))
+    # matching lengths still construct fine
+    dataset = dc.data.NumpyDataset(X=X, y=y2)
+    assert len(dataset) == 3
+
+
 def test_itersamples_disk():
     """Test that iterating over samples in a DiskDataset works."""
     solubility_dataset = load_solubility_data()

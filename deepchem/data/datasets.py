@@ -803,6 +803,24 @@ class NumpyDataset(Dataset):
         self._w = w
         self._ids = np.array(ids, dtype=object)
 
+        # Validate that all arrays agree on the number of samples (first
+        # dimension). Mismatched lengths are accepted silently today and only
+        # surface much later (e.g. an IndexError in iterbatches), far from the
+        # construction site. Raise a clear ValueError at construction instead.
+        n_x, n_y, n_w, n_ids = (
+            self._X.shape[0],
+            self._y.shape[0],
+            self._w.shape[0],
+            self._ids.shape[0],
+        )
+        if not (n_x == n_y == n_w == n_ids):
+            raise ValueError(
+                "NumpyDataset requires X, y, w and ids to have the same "
+                "number of samples (first dimension), but got "
+                f"X.shape[0]={n_x}, y.shape[0]={n_y}, w.shape[0]={n_w}, "
+                f"ids.shape[0]={n_ids}"
+            )
+
     def __len__(self) -> int:
         """Get the number of elements in the dataset."""
         return len(self._y)
