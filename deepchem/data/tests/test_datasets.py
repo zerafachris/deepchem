@@ -865,6 +865,35 @@ def test_to_str():
     assert str(dataset) == ref_str
 
 
+def test_numpy_dataset_empty_features_no_labels():
+    """Regression test for #5394: NumpyDataset must not raise IndexError when
+    initialized with empty features and no labels. Empty unlabelled datasets
+    should be constructed consistently with non-empty unlabelled datasets."""
+    # Empty numpy array, no labels
+    dataset = dc.data.NumpyDataset(X=np.empty((0, 5)))
+    assert len(dataset) == 0
+    assert dataset.X.shape == (0, 5)
+    assert dataset.y.shape == (0, 1)
+    assert dataset.w.shape == (0, 1)
+    assert dataset.ids.shape == (0,)
+
+    # Empty Python list, no labels
+    dataset = dc.data.NumpyDataset(X=[])
+    assert len(dataset) == 0
+    assert dataset.X.shape == (0,)
+    assert dataset.y.shape == (0, 1)
+    assert dataset.w.shape == (0, 1)
+    assert dataset.ids.shape == (0,)
+
+    # Explicitly provided empty labels still work as before (w stays 1-D like y)
+    dataset = dc.data.NumpyDataset(X=np.empty((0, 5)), y=np.empty((0,)))
+    assert len(dataset) == 0
+    assert dataset.X.shape == (0, 5)
+    assert dataset.y.shape == (0,)
+    assert dataset.w.shape == (0,)
+    assert dataset.ids.shape == (0,)
+
+
 class TestDatasets(unittest.TestCase):
     """
     Test basic top-level API for dataset objects.
